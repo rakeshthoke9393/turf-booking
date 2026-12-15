@@ -24,3 +24,18 @@ button.danger { background: var(--red); }
 table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 td, th { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 td form { display: inline; } td button { margin: 0; padding: 6px 10px; font-size: .85rem; }
+select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; background: #fff; }
+.filters { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; margin: 12px 0; }
+.filters > div { flex: 1 1 140px; }
+.filters button { margin-top: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; } .row > div { flex: 1 1 120px; }
+.card.turf { display: flex; flex-direction: column; gap: 4px; color: inherit; text-decoration: none; }
+.card.turf:hover { border-color: var(--green); }
+.ok { color: var(--green); font-weight: 600; }
+label.radio { font-weight: 400; display: flex; gap: 8px; align-items: center; }
+label.radio input { width: auto; }
+.tabs { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.tabs a { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: inherit; text-decoration: none; }
+.tabs a.on { background: var(--green); color: #fff; border-color: var(--green); }
+.tabs form { margin-left: auto; } .tabs button { margin: 0; padding: 6px 10px; }
+button:disabled { opacity: .6; }

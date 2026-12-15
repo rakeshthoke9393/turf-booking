@@ -1,0 +1,7 @@
+body { margin: 0; font-family: system-ui, -apple-system, Roboto, sans-serif; background: #f9fafb; color: #111827; }
+main { max-width: 480px; margin: 0 auto; padding: 48px 20px; }
+h1 { color: #15803d; }
+label { display: block; font-weight: 600; margin: 12px 0 4px; }
+input { width: 100%; box-sizing: border-box; padding: 12px; font-size: 1rem; border: 1px solid #e5e7eb; border-radius: 8px; }
+button { margin-top: 12px; padding: 12px 18px; font-size: 1rem; border: 0; border-radius: 8px; background: #15803d; color: #fff; }
+.err { color: #b91c1c; }

@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db, getTurf } from "@/lib/db";
 import { clearOwnerCookie, isOwner, passwordMatches, setOwnerCookie } from "@/lib/owner-auth";
-import { isValidDate, slotStarts } from "@/lib/slots.mjs";
+import { paymentSettings, savePaymentSettings, type PaymentMode } from "@/lib/payments";
+import { isValidDate, normalizePhone, slotStarts, slugify, turfSlots } from "@/lib/slots.mjs";
 
 export async function login(formData: FormData) {
   if (!passwordMatches(String(formData.get("password") || ""))) redirect("/owner?error=1");
@@ -17,28 +18,113 @@ export async function logout() {
 async function guard() {
   if (!(await isOwner())) redirect("/owner");
 }
+function safeBack(v: FormDataEntryValue | null) {
+  const s = String(v || "");
+  return s.startsWith("/owner") ? s : "/owner";
+}
 
 // Block a slot for a phone or walk-in booking (optionally with the team's name).
 export async function blockSlot(formData: FormData) {
   await guard();
+  const turfId = String(formData.get("turf"));
   const date = String(formData.get("date"));
   const start = Number(formData.get("start"));
   const note = String(formData.get("note") || "").trim().slice(0, 60) || "Blocked by owner";
-  const turf = await getTurf();
-  if (!isValidDate(date) || !slotStarts(turf.opening_hour, turf.closing_hour, turf.slot_hours).includes(start)) redirect(`/owner?date=${date}`);
+  const turf = await getTurf(turfId);
+  const back = `/owner?turf=${encodeURIComponent(turfId)}&date=${date}`;
+  if (!turf || !isValidDate(date) || !turfSlots(turf).includes(start)) redirect(back);
   const { error } = await db().from("bookings").insert({ turf_id: turf.id, date, start_hour: start, team_name: note, phone: "-", status: "blocked", price: 0 });
   if (error && error.code !== "23505") throw new Error(error.message);
   revalidatePath("/owner");
-  redirect(`/owner?date=${date}`);
+  redirect(back);
 }
 
 // Cancel a team booking or free a blocked slot.
 export async function cancelBooking(formData: FormData) {
   await guard();
-  const id = String(formData.get("id"));
-  const date = String(formData.get("date"));
-  const { error } = await db().from("bookings").update({ status: "cancelled" }).eq("id", id);
+  const { error } = await db().from("bookings").update({ status: "cancelled" }).eq("id", String(formData.get("id")));
   if (error) throw new Error(error.message);
   revalidatePath("/owner");
-  redirect(`/owner?date=${date}`);
+  redirect(safeBack(formData.get("back")));
+}
+
+function int(v: FormDataEntryValue | null, min: number, max: number) {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n >= min && n <= max ? n : null;
+}
+
+// Add a new turf or save changes to one.
+export async function saveTurf(formData: FormData) {
+  await guard();
+  const isNew = formData.get("is_new") === "1";
+  const id = isNew ? slugify(formData.get("id") || formData.get("name")) : String(formData.get("id"));
+  const fail = (msg: string) => redirect(`/owner/turfs/${isNew ? "new" : encodeURIComponent(id)}?error=${encodeURIComponent(msg)}`);
+  const name = String(formData.get("name") || "").trim().slice(0, 80);
+  const opening = int(formData.get("opening_hour"), 0, 23);
+  const closing = int(formData.get("closing_hour"), 1, 24);
+  const slotHours = int(formData.get("slot_hours"), 1, 6);
+  const price = int(formData.get("price_per_slot"), 1, 100000);
+  const phone = normalizePhone(formData.get("owner_phone"));
+  if (!id) fail("Please enter a turf name.");
+  if (!name) fail("Please enter a turf name.");
+  if (opening === null || closing === null || closing <= opening) fail("Closing time must be after opening time.");
+  if (slotHours === null || slotHours > closing! - opening!) fail("Slot length does not fit in the opening hours.");
+  if (price === null) fail("Please enter a price.");
+  if (!phone) fail("Please enter the owner's 10 digit mobile number.");
+
+  // Per-slot prices and open/closed, only for slots that exist with these hours.
+  const starts = slotStarts(opening!, closing!, slotHours!);
+  const oldPrice = int(formData.get("old_price"), 1, 100000);
+  const slotPrices: Record<string, number> = {};
+  const closed: number[] = [];
+  for (const s of starts) {
+    // A slot still showing the old default price follows the new default price.
+    const p = int(formData.get(`price_${s}`), 1, 100000);
+    if (p !== null && p !== price && p !== oldPrice) slotPrices[String(s)] = p;
+    if (formData.has(`seen_${s}`) && !formData.has(`open_${s}`)) closed.push(s);
+  }
+  const row = {
+    name, area: String(formData.get("area") || "").trim().slice(0, 60), city: String(formData.get("city") || "").trim().slice(0, 60) || "Nashik",
+    address: String(formData.get("address") || "").trim().slice(0, 200), map_url: String(formData.get("map_url") || "").trim().slice(0, 500) || null,
+    description: String(formData.get("description") || "").trim().slice(0, 500) || null,
+    owner_phone: phone!, opening_hour: opening!, closing_hour: closing!, slot_hours: slotHours!, price_per_slot: price!,
+    active: formData.get("active") === "on", slot_prices: slotPrices, closed_slots: closed,
+  };
+  if (row.map_url && !/^https:\/\//.test(row.map_url)) fail("Map link must start with https://");
+  if (isNew) {
+    const { error } = await db().from("turfs").insert({ id, ...row });
+    if (error?.code === "23505") fail("A turf with this ID already exists. Pick another ID.");
+    if (error) throw new Error(error.message);
+  } else {
+    const { error } = await db().from("turfs").update(row).eq("id", id);
+    if (error) throw new Error(error.message);
+  }
+  revalidatePath("/owner/turfs");
+  redirect(`/owner/turfs/${id}?saved=1`);
+}
+
+// Delete a turf. Only allowed when it has no bookings; otherwise hide it.
+export async function deleteTurf(formData: FormData) {
+  await guard();
+  const id = String(formData.get("id"));
+  const { count } = await db().from("bookings").select("id", { count: "exact", head: true }).eq("turf_id", id);
+  if ((count ?? 0) > 0) redirect(`/owner/turfs/${encodeURIComponent(id)}?error=${encodeURIComponent("This turf has bookings, so it cannot be deleted. Untick 'Show to teams' to hide it instead.")}`);
+  const { error } = await db().from("turfs").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/owner/turfs");
+  redirect("/owner/turfs?deleted=1");
+}
+
+export async function savePayments(formData: FormData) {
+  await guard();
+  const old = await paymentSettings();
+  const mode = String(formData.get("mode")) as PaymentMode;
+  const keep = (field: string, prev: string) => String(formData.get(field) || "").trim() || prev;
+  await savePaymentSettings({
+    mode: ["at_turf", "online", "both"].includes(mode) ? mode : "at_turf",
+    razorpay_key_id: String(formData.get("razorpay_key_id") || "").trim(),
+    razorpay_key_secret: formData.get("clear_keys") === "on" ? "" : keep("razorpay_key_secret", old.razorpay_key_secret),
+    razorpay_webhook_secret: formData.get("clear_keys") === "on" ? "" : keep("razorpay_webhook_secret", old.razorpay_webhook_secret),
+  });
+  redirect("/owner/payments?saved=1");
 }

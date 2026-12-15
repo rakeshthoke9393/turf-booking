@@ -1,16 +1,22 @@
 # Turf booking
 
-Website where cricket teams see free slots at a turf and book them, and the owner manages bookings.
+Website and Android apps where cricket teams find free turfs and book slots, and the admin manages turfs, bookings and payments.
 
-- `/` – teams pick a date (today + 14 days), see free slots, and book with team name and mobile. Pay at the turf.
+## Pages
+
+- `/` – teams pick a date, area and time, and see which turfs are free.
+- `/turf/<id>` – one turf's slots for a day; book with team name and mobile, pay online or at the turf.
 - `/booking/<id>` – confirmation, with a button to send the booking to the owner on WhatsApp.
-- `/owner` – password-protected dashboard: see bookings per day, cancel, and block slots for phone or walk-in bookings.
+- `/owner` – admin panel (password `OWNER_PASSWORD`):
+  - **Bookings**: per turf and day; cancel, block slots for phone or walk-in bookings.
+  - **Turfs**: add, edit, hide or delete turfs; opening hours, slot length, price, and per-slot price or closed slots.
+  - **Payments**: pay at turf, online, or both; Razorpay keys.
 
-Double booking is prevented by a unique index in the database.
+Double booking is prevented by a unique index in the database. An online booking holds its slot for 15 minutes while the team pays.
 
 ## Set up
 
-1. Create a free project at https://supabase.com. In the SQL editor, run `supabase/schema.sql`.
+1. Create a free project at https://supabase.com. In the SQL editor, run `supabase/schema.sql` (safe to run again after updates).
 2. Copy `.env.example` to `.env.local` and fill in the values (Project Settings > API in Supabase).
 3. `npm install`, then `npm run dev` and open http://localhost:3000.
 
@@ -18,6 +24,22 @@ Double booking is prevented by a unique index in the database.
 
 Import the repository at https://vercel.com/new and add the same environment variables.
 
+## Online payment (Razorpay)
+
+1. In Razorpay, copy the Key ID and Key secret (Account & Settings > API Keys). Test keys (`rzp_test_…`) take no real money.
+2. In the admin panel, open **Payments**, paste them, pick "Team chooses" or "Online only", and save.
+3. In Razorpay > Webhooks, add the webhook URL shown on the Payments page with the event `order.paid` and a secret; paste the same secret in the Payments page.
+
+If keys are missing, teams only see "Pay at the turf".
+
+## Android apps
+
+`mobile/` builds two apps that open the website: **Turf Booking** (customers, opens `/`) and **Turf Admin** (opens `/owner`).
+The GitHub workflow "Android apps" builds both APKs and puts them on the `apps` release of this repository.
+
+- Set the repository variable `APP_URL` (Settings > Secrets and variables > Actions > Variables) to the website address, then run the workflow, so the apps open it directly. Without it, the apps ask for the address on first open.
+- The APKs are signed with `mobile/turf-apps.keystore` (password `turfapps`). It is only for installing directly. For the Play Store, make a new private key and keep it secret.
+
 ## Tests
 
-`npm test` runs the slot and phone-number tests.
+`npm test` runs the slot, price, phone-number and payment-signature tests.

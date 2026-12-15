@@ -1,4 +1,5 @@
--- Run this once in the Supabase SQL editor.
+-- Run this in the Supabase SQL editor. Safe to run again: it only adds what is missing.
+
 create table if not exists turfs (
   id text primary key,
   name text not null,
@@ -12,6 +13,12 @@ create table if not exists turfs (
   price_per_slot int not null,        -- in rupees
   created_at timestamptz default now()
 );
+-- Added for the admin panel (multi-turf).
+alter table turfs add column if not exists area text not null default '';
+alter table turfs add column if not exists description text;
+alter table turfs add column if not exists active boolean not null default true;
+alter table turfs add column if not exists slot_prices jsonb not null default '{}'::jsonb;  -- {"18": 1500} = price for the 6 PM slot
+alter table turfs add column if not exists closed_slots int[] not null default '{}';         -- slot start hours that are not offered
 
 create table if not exists bookings (
   id uuid primary key default gen_random_uuid(),
@@ -20,21 +27,39 @@ create table if not exists bookings (
   start_hour int not null,
   team_name text not null,
   phone text not null,
-  status text not null default 'confirmed' check (status in ('confirmed','blocked','cancelled')),
+  status text not null default 'confirmed',
   price int not null default 0,
   created_at timestamptz default now()
 );
+-- Added for online payment.
+alter table bookings add column if not exists payment_method text not null default 'at_turf'; -- at_turf | online
+alter table bookings add column if not exists payment_status text not null default 'unpaid';  -- unpaid | paid
+alter table bookings add column if not exists razorpay_order_id text;
+alter table bookings add column if not exists razorpay_payment_id text;
+-- pending = waiting for online payment (held for 15 minutes).
+alter table bookings drop constraint if exists bookings_status_check;
+alter table bookings add constraint bookings_status_check check (status in ('pending','confirmed','blocked','cancelled'));
+create index if not exists bookings_order on bookings (razorpay_order_id);
 
 -- One active booking per turf, date and slot. This stops double booking.
 create unique index if not exists bookings_one_per_slot
   on bookings (turf_id, date, start_hour) where status <> 'cancelled';
 
+-- App settings, such as payment gateway keys. Only the server can read this.
+create table if not exists settings (
+  key text primary key,
+  value jsonb not null,
+  updated_at timestamptz default now()
+);
+
 -- Only the server (service role key) reads and writes. No public access.
 alter table turfs enable row level security;
 alter table bookings enable row level security;
+alter table settings enable row level security;
 
-insert into turfs (id, name, address, city, owner_phone, opening_hour, closing_hour, slot_hours, price_per_slot)
+insert into turfs (id, name, address, area, city, owner_phone, opening_hour, closing_hour, slot_hours, price_per_slot)
 values ('shaurya-bhumi', 'Shaurya Bhumi Multi-sport Turf',
-        'Plot no 101, Laxminarayan Road, Pathardi Phata, Nashik 422010', 'Nashik',
+        'Plot no 101, Laxminarayan Road, Pathardi Phata, Nashik 422010', 'Pathardi Phata', 'Nashik',
         '+919226006239', 6, 24, 2, 1200)
 on conflict (id) do nothing;
+update turfs set area = 'Pathardi Phata' where id = 'shaurya-bhumi' and area = '';
