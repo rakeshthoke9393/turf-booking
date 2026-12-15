@@ -1,0 +1,26 @@
+:root { --green: #15803d; --green-light: #dcfce7; --grey: #6b7280; --border: #e5e7eb; --red: #b91c1c; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111827; background: #f9fafb; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.5rem; margin: 8px 0 4px; }
+h2 { font-size: 1.1rem; margin: 24px 0 8px; }
+.muted { color: var(--grey); font-size: .9rem; }
+.card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 12px 0; }
+.dates { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.date { flex: 0 0 auto; text-align: center; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: inherit; text-decoration: none; font-size: .85rem; }
+.date.on { background: var(--green); color: #fff; border-color: var(--green); }
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.slot { display: block; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #fff; text-decoration: none; color: inherit; }
+.slot.free { border-color: var(--green); background: var(--green-light); }
+.slot.on { outline: 3px solid var(--green); }
+.slot.taken { color: var(--grey); background: #f3f4f6; }
+.slot small { display: block; margin-top: 4px; }
+label { display: block; margin: 10px 0 4px; font-weight: 600; font-size: .9rem; }
+input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; }
+button, .btn { display: inline-block; margin-top: 12px; padding: 10px 16px; border: 0; border-radius: 8px; background: var(--green); color: #fff; font-size: 1rem; cursor: pointer; text-decoration: none; }
+button.secondary { background: #fff; color: #111827; border: 1px solid var(--border); }
+button.danger { background: var(--red); }
+.error { color: var(--red); font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+td, th { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+td form { display: inline; } td button { margin: 0; padding: 6px 10px; font-size: .85rem; }
