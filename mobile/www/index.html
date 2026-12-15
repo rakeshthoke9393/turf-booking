@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Turf</title>
+<link rel="stylesheet" href="app.css" />
+<script src="config.js"></script>
+</head>
+<body>
+<main>
+  <h1 id="title">Turf</h1>
+  <p id="loading">Opening…</p>
+  <form id="setup" hidden>
+    <p>Enter your turf booking website address once. You can find it in Vercel.</p>
+    <label for="url">Website</label>
+    <input id="url" type="url" inputmode="url" placeholder="https://your-site.vercel.app" required />
+    <p id="err" class="err"></p>
+    <button type="submit">Open</button>
+  </form>
+</main>
+<script>
+  const cfg = window.APP_CONFIG || { name: "Turf", url: "", path: "/" };
+  document.getElementById("title").textContent = cfg.name;
+  const reset = location.hash === "#change";
+  const saved = localStorage.getItem("site_url");
+  const site = cfg.url || (!reset && saved);
+  if (site) {
+    location.replace(site + cfg.path);
+  } else {
+    document.getElementById("loading").hidden = true;
+    const form = document.getElementById("setup");
+    form.hidden = false;
+    if (saved) document.getElementById("url").value = saved;
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      let v = document.getElementById("url").value.trim().replace(/\/+$/, "");
+      if (!/^https?:\/\//.test(v)) v = "https://" + v;
+      try {
+        const u = new URL(v);
+        if (u.protocol !== "https:") throw new Error();
+        localStorage.setItem("site_url", u.origin);
+        location.replace(u.origin + cfg.path);
+      } catch { document.getElementById("err").textContent = "Please enter a valid https:// address."; }
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "turf-booking-mobile",
+  "private": true,
+  "description": "Android apps (customer + admin) that open the turf booking website",
+  "scripts": {
+    "prepare-www": "node scripts/write-config.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  }
+}

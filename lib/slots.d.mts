@@ -6,3 +6,7 @@ export function addDays(date: string, n: number): string;
 export function isValidDate(s: unknown): s is string;
 export function isBookable(date: string, start: number, now?: Date, daysAhead?: number): boolean;
 export function normalizePhone(input: unknown): string | null;
+type SlotTurf = { opening_hour: number; closing_hour: number; slot_hours: number; price_per_slot: number; closed_slots?: number[] | null; slot_prices?: Record<string, number> | null };
+export function turfSlots(turf: SlotTurf): number[];
+export function slotPrice(turf: SlotTurf, start: number): number;
+export function slugify(s: unknown): string;

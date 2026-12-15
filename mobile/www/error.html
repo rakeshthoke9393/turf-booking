@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>No connection</title>
+<link rel="stylesheet" href="app.css" />
+<script src="config.js"></script>
+</head>
+<body>
+<main>
+  <h1>Could not open</h1>
+  <p>Please check your internet connection and try again.</p>
+  <button onclick="location.href='index.html'">Try again</button>
+  <p id="change" hidden><a href="index.html#change">Change website address</a></p>
+</main>
+<script>if (!(window.APP_CONFIG || {}).url) document.getElementById("change").hidden = false;</script>
+</body>
+</html>
