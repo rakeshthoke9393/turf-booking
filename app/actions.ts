@@ -14,7 +14,7 @@ export async function bookSlot(formData: FormData) {
   const back = (msg: string) => redirect(`/turf/${encodeURIComponent(turfId)}?date=${encodeURIComponent(date)}&slot=${start}&error=${encodeURIComponent(msg)}#book`);
 
   const turf = await getTurf(turfId);
-  if (!turf || !turf.active) redirect("/");
+  if (!turf || !turf.active) redirect("/book");
   if (!isValidDate(date) || !turfSlots(turf).includes(start)) back("Please pick a valid slot.");
   if (!isBookable(date, start)) back("This slot can no longer be booked.");
   if (!team) back("Please enter your team name.");
@@ -65,5 +65,5 @@ export async function confirmPayment(bookingId: string, orderId: string, payment
 export async function cancelPending(formData: FormData) {
   const id = String(formData.get("id") || "");
   await db().from("bookings").update({ status: "cancelled" }).eq("id", id).eq("status", "pending").eq("payment_status", "unpaid");
-  redirect("/");
+  redirect("/book");
 }

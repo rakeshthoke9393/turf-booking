@@ -1,6 +1,6 @@
-// Two apps from the same website: the customer app opens "/", the admin app opens "/owner".
+// Two apps from the same website: the customer app opens "/book", the admin app opens "/owner".
 const VARIANTS = {
-  customer: { appId: "in.turfbook.app", appName: "Turf Booking", path: "/" },
+  customer: { appId: "in.turfbook.app", appName: "Turf Booking", path: "/book" },
   admin: { appId: "in.turfbook.admin", appName: "Turf Admin", path: "/owner" },
 };
 export function variant() {

@@ -24,7 +24,7 @@ export default async function TurfPage({ params, searchParams }: { params: Promi
 
   return (
     <>
-      <p><Link href={`/?date=${date}`}>← All turfs</Link></p>
+      <p><Link href={`/book?date=${date}`}>← All turfs</Link></p>
       <h1>{turf.name}</h1>
       <p className="muted">{turf.address}{turf.map_url && <> · <a href={turf.map_url}>Map</a></>}</p>
       {turf.description && <p>{turf.description}</p>}

@@ -28,7 +28,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
       <p><strong>{turf.name}</strong><br /><span className="muted">{turf.address}</span></p>
       <p>{when}<br />Team: {b.team_name}<br />{paid ? `Paid online ₹${b.price}` : `Pay ₹${b.price} at the turf`}<br /><span className="muted">Booking ID: {b.id.slice(0, 8)}</span></p>
       {ok && <a className="btn" href={wa}>Send booking to owner on WhatsApp</a>}
-      <p><Link href="/">Book another slot</Link></p>
+      <p><Link href="/book">Book another slot</Link></p>
       <p className="muted">Save this page. To cancel, call the owner on {turf.owner_phone}.</p>
     </div>
   );
