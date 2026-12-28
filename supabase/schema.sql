@@ -95,3 +95,15 @@ create index if not exists login_attempts_key on login_attempts (key, at);
 alter table customers enable row level security;
 alter table customer_sessions enable row level security;
 alter table login_attempts enable row level security;
+
+-- Let the website's server (Supabase's service_role) use the tables. Newer Supabase projects
+-- do not give this by themselves. Skipped on a plain PostgreSQL, which has no such role.
+do $$
+begin
+  if exists (select from pg_roles where rolname = 'service_role') then
+    grant usage on schema public to service_role;
+    grant select, insert, update, delete
+      on turfs, bookings, settings, customers, customer_sessions, login_attempts to service_role;
+    grant usage, select on all sequences in schema public to service_role;
+  end if;
+end $$;
