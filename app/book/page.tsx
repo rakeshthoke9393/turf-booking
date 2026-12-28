@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { activeBookings, listTurfs } from "@/lib/db";
 import { DAYS_AHEAD, dayLabel } from "@/lib/dates";
+import TopBar from "../TopBar";
 import { addDays, formatHour, isBookable, slotLabel, isValidDate, nowInIndia, slotPrice, turfSlots } from "@/lib/slots.mjs";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +35,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
   return (
     <>
-      <p><Link href="/">← Home</Link></p>
+      <TopBar />
       <h1>Book a cricket turf</h1>
       <p className="muted">Pick your location, then tap a free slot to book.</p>
 
@@ -90,6 +91,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           </div>
         );
       })}
+      <p className="muted"><Link href="/privacy">Privacy policy</Link> · <Link href="/owner">Turf owner login</Link></p>
     </>
   );
 }

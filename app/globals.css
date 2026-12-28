@@ -52,3 +52,9 @@ button:disabled { opacity: .6; }
 .role:hover { border-color: var(--green); }
 .role strong { font-size: 1.1rem; }
 .steps { padding-left: 20px; } .steps li { margin: 6px 0; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+.topbar a { color: var(--green); font-weight: 600; text-decoration: none; padding: 6px 0; }
+.topbar .brand { font-size: 1.2rem; }
+.btn.outline { background: #fff; color: var(--green); border: 1px solid var(--green); }
+.danger { background: var(--red); }
+summary { cursor: pointer; }

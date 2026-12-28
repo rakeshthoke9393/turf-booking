@@ -1,12 +1,18 @@
 name: Android apps
 
-# Builds two APKs: "Turf Booking" (customer) and "Turf Admin" (admin panel).
+# Builds "Turf Booking" (customer) and "Turf Admin" (admin panel): an APK to install directly and an AAB for the Play Store.
 # Set the repository variable APP_URL (Settings > Secrets and variables > Actions > Variables)
 # to your website, e.g. https://turf-booking.vercel.app, so the apps open it directly.
-# Without it, the apps ask for the website address on first open.
+# Without it, the apps ask for the website address on first open. Never upload such an AAB to the Play Store.
+#
+# The AAB is unsigned. Sign it with the private upload key (see README), which is never stored in this repository.
 
 on:
   workflow_dispatch:
+    inputs:
+      app_url:
+        description: Website address, e.g. https://turf-booking.vercel.app
+        required: false
   push:
     paths: ["mobile/**", ".github/workflows/android.yml"]
 
@@ -21,7 +27,8 @@ jobs:
         variant: [customer, admin]
     env:
       APP_VARIANT: ${{ matrix.variant }}
-      APP_URL: ${{ vars.APP_URL }}
+      APP_URL: ${{ inputs.app_url || vars.APP_URL }}
+      BUILD_NUMBER: ${{ github.run_number }}
     defaults:
       run:
         working-directory: mobile
@@ -37,10 +44,11 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: node capacitor.config.mjs && node scripts/write-config.mjs
       - run: npx cap add android
+      - run: node scripts/prepare-android.mjs
       - run: npx cap sync android
-      - name: Build release APK
+      - name: Build release APK and AAB
         working-directory: mobile/android
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleRelease bundleRelease --no-daemon
       - name: Sign APK
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
@@ -50,13 +58,52 @@ jobs:
           "$BT/apksigner" sign --ks turf-apps.keystore --ks-key-alias turf --ks-pass pass:turfapps --key-pass pass:turfapps --out "$NAME.apk" aligned.apk
           "$BT/apksigner" verify "$NAME.apk"
           echo "APK_NAME=$NAME.apk" >> "$GITHUB_ENV"
+          AAB="$NAME-$([ -n "$APP_URL" ] && echo playstore || echo NO-WEBSITE)-unsigned.aab"
+          cp android/app/build/outputs/bundle/release/app-release.aab "$AAB"
+          echo "AAB_NAME=$AAB" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v5
         with:
           name: ${{ env.APK_NAME }}
           path: mobile/${{ env.APK_NAME }}
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ env.AAB_NAME }}
+          path: mobile/${{ env.AAB_NAME }}
       - name: Publish to the "apps" release
+        if: github.ref_name == github.event.repository.default_branch
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view apps >/dev/null 2>&1 || gh release create apps --title "Android apps" --notes "Latest Turf Booking (customer) and Turf Admin APKs. Download on your phone and install." --target "$GITHUB_SHA"
           gh release upload apps "$APK_NAME" --clobber
+
+  # Opens the customer app on an Android emulator and checks that it does not crash.
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: turf-booking.apk
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          script: |
+            adb install turf-booking.apk
+            adb shell am start -W -n in.turfbook.app/.MainActivity
+            sleep 20
+            adb exec-out screencap -p > screen.png
+            adb logcat -d > log.txt
+            adb shell pidof in.turfbook.app
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: smoke-test
+          path: |
+            screen.png
+            log.txt

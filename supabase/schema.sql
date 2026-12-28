@@ -63,3 +63,35 @@ values ('shaurya-bhumi', 'Shaurya Bhumi Multi-sport Turf',
         '+919226006239', 6, 24, 2, 1200)
 on conflict (id) do nothing;
 update turfs set area = 'Pathardi Phata' where id = 'shaurya-bhumi' and area = '';
+
+-- Customer accounts (players who sign up in the app or on the website).
+-- Passwords are stored only as a scrambled hash; nobody can read them.
+create table if not exists customers (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  phone text not null unique,          -- +91XXXXXXXXXX
+  password_hash text not null,
+  created_at timestamptz not null default now(),
+  last_login_at timestamptz
+);
+-- One row per phone or browser where a customer is logged in.
+create table if not exists customer_sessions (
+  token_hash text primary key,
+  customer_id uuid not null references customers(id) on delete cascade,
+  expires_at timestamptz not null
+);
+create index if not exists customer_sessions_customer on customer_sessions (customer_id);
+-- Which customer made the booking. Empty for old bookings and deleted accounts.
+alter table bookings add column if not exists customer_id uuid references customers(id) on delete set null;
+create index if not exists bookings_customer on bookings (customer_id);
+-- Recent login and sign-up tries, used to stop password guessing.
+create table if not exists login_attempts (
+  id bigint generated always as identity primary key,
+  key text not null,
+  at timestamptz not null default now()
+);
+create index if not exists login_attempts_key on login_attempts (key, at);
+
+alter table customers enable row level security;
+alter table customer_sessions enable row level security;
+alter table login_attempts enable row level security;

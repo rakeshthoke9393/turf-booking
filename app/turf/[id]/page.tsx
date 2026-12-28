@@ -5,6 +5,8 @@ import { DAYS_AHEAD, dayLabel } from "@/lib/dates";
 import { paymentChoices, paymentSettings } from "@/lib/payments";
 import { addDays, isBookable, isValidDate, nowInIndia, slotLabel, slotPrice, turfSlots } from "@/lib/slots.mjs";
 import { bookSlot } from "@/app/actions";
+import { currentCustomer } from "@/lib/customer-auth";
+import TopBar from "@/app/TopBar";
 
 export const dynamic = "force-dynamic";
 
@@ -20,10 +22,13 @@ export default async function TurfPage({ params, searchParams }: { params: Promi
   const picked = sp.slot !== undefined ? Number(sp.slot) : null;
   const pickedOk = picked !== null && starts.includes(picked) && !taken.has(picked) && isBookable(date, picked);
   const freeCount = starts.filter((s) => !taken.has(s) && isBookable(date, s)).length;
+  const customer = await currentCustomer();
+  const next = encodeURIComponent(`/turf/${turf.id}?date=${date}&slot=${picked}#book`);
   const choices = paymentChoices(await paymentSettings());
 
   return (
     <>
+      <TopBar />
       <p><Link href={`/book?date=${date}`}>← All turfs</Link></p>
       <h1>{turf.name}</h1>
       <p className="muted">{turf.address}{turf.map_url && <> · <a href={turf.map_url}>Map</a></>}</p>
@@ -47,7 +52,15 @@ export default async function TurfPage({ params, searchParams }: { params: Promi
         })}
       </div>
 
-      {pickedOk && (
+      {pickedOk && !customer && (
+        <div id="book" className="card">
+          <strong>{slotLabel(picked!, turf.slot_hours)} on {dayLabel(date).wd}, {dayLabel(date).dm} · ₹{slotPrice(turf, picked!)}</strong>
+          <p>Log in or create a free account to book this slot.</p>
+          <Link className="btn" href={`/account/signup?next=${next}`}>Create account</Link>{" "}
+          <Link className="btn outline" href={`/account/login?next=${next}`}>Log in</Link>
+        </div>
+      )}
+      {pickedOk && customer && (
         <form id="book" action={bookSlot} className="card">
           <strong>Book {slotLabel(picked!, turf.slot_hours)} on {dayLabel(date).wd}, {dayLabel(date).dm} · ₹{slotPrice(turf, picked!)}</strong>
           {sp.error && <p className="error">{sp.error}</p>}
@@ -55,9 +68,9 @@ export default async function TurfPage({ params, searchParams }: { params: Promi
           <input type="hidden" name="date" value={date} />
           <input type="hidden" name="start" value={picked!} />
           <label htmlFor="team">Team name</label>
-          <input id="team" name="team" required maxLength={60} placeholder="e.g. Pathardi Strikers" />
+          <input id="team" name="team" required maxLength={60} defaultValue={customer.name} placeholder="e.g. Pathardi Strikers" />
           <label htmlFor="phone">Mobile number</label>
-          <input id="phone" name="phone" required inputMode="tel" placeholder="10 digit mobile" />
+          <input id="phone" name="phone" required inputMode="tel" defaultValue={customer.phone} placeholder="10 digit mobile" />
           {choices.length > 1 ? (
             <>
               <label>Payment</label>
