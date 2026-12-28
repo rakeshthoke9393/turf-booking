@@ -32,6 +32,7 @@ See [local/README.md](local/README.md): app, PostgreSQL and a table editor with 
 ## Deploy
 
 Import the repository at https://vercel.com/new and add the same environment variables.
+`vercel.json` runs the server in Mumbai (`bom1`), next to the Supabase database. If your database is in another region, change it there.
 
 ## Online payment (Razorpay)
 
