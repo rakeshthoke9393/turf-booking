@@ -4,10 +4,19 @@ import { revalidatePath } from "next/cache";
 import { db, getTurf } from "@/lib/db";
 import { clearOwnerCookie, isOwner, passwordMatches, setOwnerCookie } from "@/lib/owner-auth";
 import { paymentSettings, savePaymentSettings, type PaymentMode } from "@/lib/payments";
-import { isValidDate, normalizePhone, slotStarts, slugify, turfSlots } from "@/lib/slots.mjs";
+import { saveAppInfo } from "@/lib/app-info";
+import { removeCustomer } from "@/lib/customer-auth";
+import { hashPassword, MIN_PASSWORD } from "@/lib/password.mjs";
+import { clientIp, recordAttempt, tooMany } from "@/lib/rate-limit";
+import { isValidDate, normalizePhone, nowInIndia, slotStarts, slugify, turfSlots } from "@/lib/slots.mjs";
 
 export async function login(formData: FormData) {
-  if (!passwordMatches(String(formData.get("password") || ""))) redirect("/owner?error=1");
+  const key = `owner-ip:${await clientIp()}`;
+  if (await tooMany(key, 10)) redirect("/owner?error=wait");
+  if (!passwordMatches(String(formData.get("password") || ""))) {
+    await recordAttempt(key);
+    redirect("/owner?error=1");
+  }
   await setOwnerCookie();
   redirect("/owner");
 }
@@ -127,4 +136,45 @@ export async function savePayments(formData: FormData) {
     razorpay_webhook_secret: formData.get("clear_keys") === "on" ? "" : keep("razorpay_webhook_secret", old.razorpay_webhook_secret),
   });
   redirect("/owner/payments?saved=1");
+}
+
+// Edit a customer, or set a new password for someone who forgot theirs.
+export async function saveCustomer(formData: FormData) {
+  await guard();
+  const id = String(formData.get("id"));
+  const fail = (msg: string) => redirect(`/owner/customers?error=${encodeURIComponent(msg)}`);
+  const name = String(formData.get("name") || "").trim().slice(0, 60);
+  const phone = normalizePhone(formData.get("phone"));
+  const password = String(formData.get("password") || "");
+  if (!name) fail("Please enter a name.");
+  if (!phone) fail("Please enter a valid 10 digit mobile number.");
+  if (password && password.length < MIN_PASSWORD) fail(`Password must be at least ${MIN_PASSWORD} characters.`);
+  const { error } = await db().from("customers").update({ name, phone, ...(password ? { password_hash: await hashPassword(password) } : {}) }).eq("id", id);
+  if (error?.code === "23505") fail("Another customer already uses this mobile number.");
+  if (error) throw new Error(error.message);
+  // A new password logs the customer out everywhere.
+  if (password) {
+    const { error: e } = await db().from("customer_sessions").delete().eq("customer_id", id);
+    if (e) throw new Error(e.message);
+  }
+  redirect("/owner/customers?saved=1");
+}
+
+export async function deleteCustomer(formData: FormData) {
+  await guard();
+  if (formData.get("sure") !== "on") redirect("/owner/customers");
+  await removeCustomer(String(formData.get("id")), nowInIndia().date);
+  redirect("/owner/customers?deleted=1");
+}
+
+export async function saveInfo(formData: FormData) {
+  await guard();
+  const fail = (msg: string) => redirect(`/owner/app-info?error=${encodeURIComponent(msg)}`);
+  const email = String(formData.get("email") || "").trim().slice(0, 120);
+  const rawPhone = String(formData.get("phone") || "").trim();
+  const phone = rawPhone ? normalizePhone(rawPhone) : "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail("Please enter a valid email.");
+  if (phone === null) fail("Please enter a valid 10 digit mobile number.");
+  await saveAppInfo({ business: String(formData.get("business") || "").trim().slice(0, 80), email, phone: phone! });
+  redirect("/owner/app-info?saved=1");
 }

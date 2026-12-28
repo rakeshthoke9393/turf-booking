@@ -7,9 +7,14 @@ Website and Android apps where cricket teams find free turfs and book slots, and
 - `/` – teams pick a date, area and time, and see which turfs are free.
 - `/turf/<id>` – one turf's slots for a day; book with team name and mobile, pay online or at the turf.
 - `/booking/<id>` – confirmation, with a button to send the booking to the owner on WhatsApp.
+- `/account` – player sign-up, login, own bookings and details. Booking needs an account.
+- `/privacy`, `/delete-account` – public pages that Google Play asks for.
+- `/api/health` – setup check (yes/no answers only).
 - `/owner` – admin panel (password `OWNER_PASSWORD`):
   - **Bookings**: per turf and day; cancel, block slots for phone or walk-in bookings.
   - **Turfs**: add, edit, hide or delete turfs; opening hours, slot length, price, and per-slot price or closed slots.
+  - **Customers**: search, edit, set a new password, delete.
+  - **App info**: contact details shown on the public pages.
   - **Payments**: pay at turf, online, or both; Razorpay keys.
 
 Double booking is prevented by a unique index in the database. An online booking holds its slot for 15 minutes while the team pays.
@@ -19,6 +24,10 @@ Double booking is prevented by a unique index in the database. An online booking
 1. Create a free project at https://supabase.com. In the SQL editor, run `supabase/schema.sql` (safe to run again after updates).
 2. Copy `.env.example` to `.env.local` and fill in the values (Project Settings > API in Supabase).
 3. `npm install`, then `npm run dev` and open http://localhost:3000.
+
+## Run everything on one computer
+
+See [local/README.md](local/README.md): app, PostgreSQL and a table editor with one Docker command.
 
 ## Deploy
 
@@ -38,8 +47,9 @@ If keys are missing, teams only see "Pay at the turf".
 The GitHub workflow "Android apps" builds both APKs and puts them on the `apps` release of this repository.
 
 - Set the repository variable `APP_URL` (Settings > Secrets and variables > Actions > Variables) to the website address, then run the workflow, so the apps open it directly. Without it, the apps ask for the address on first open.
-- The APKs are signed with `mobile/turf-apps.keystore` (password `turfapps`). It is only for installing directly. For the Play Store, make a new private key and keep it secret.
+- The APKs are signed with `mobile/turf-apps.keystore` (password `turfapps`). It is only for installing directly. Never use it for the Play Store.
+- For the Play Store, the workflow also makes an unsigned AAB. Sign it with the private upload key: `jarsigner -keystore <key.jks> turf-booking-playstore-unsigned.aab <alias>`. The build number goes up with every run.
 
 ## Tests
 
-`npm test` runs the slot, price, phone-number and payment-signature tests.
+`npm test` runs the slot, price, phone-number and payment-signature and password tests.

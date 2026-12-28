@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
+import { cleanSupabaseKey, cleanSupabaseUrl } from "@/lib/supabase-env.mjs";
 
 export type Turf = {
   id: string; name: string; address: string; area: string; city: string; map_url: string | null; description: string | null;
@@ -17,7 +18,7 @@ export type Booking = {
 export const PENDING_MINUTES = 15;
 
 export function db() {
-  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = cleanSupabaseUrl(process.env.SUPABASE_URL), key = cleanSupabaseKey(process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!url || !key) throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set");
   return createClient(url, key, { auth: { persistSession: false } });
 }

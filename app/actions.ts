@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { currentCustomer } from "@/lib/customer-auth";
 import { db, getTurf, releaseStalePending } from "@/lib/db";
 import { markOrderPaid, paymentChoices, paymentSettings } from "@/lib/payments";
 import { checkoutSignatureOk, createOrder } from "@/lib/razorpay.mjs";
@@ -14,9 +15,11 @@ export async function bookSlot(formData: FormData) {
   const back = (msg: string) => redirect(`/turf/${encodeURIComponent(turfId)}?date=${encodeURIComponent(date)}&slot=${start}&error=${encodeURIComponent(msg)}#book`);
 
   const turf = await getTurf(turfId);
-  if (!turf || !turf.active) redirect("/");
+  if (!turf || !turf.active) redirect("/book");
   if (!isValidDate(date) || !turfSlots(turf).includes(start)) back("Please pick a valid slot.");
   if (!isBookable(date, start)) back("This slot can no longer be booked.");
+  const customer = await currentCustomer();
+  if (!customer) redirect(`/account/login?next=${encodeURIComponent(`/turf/${turfId}?date=${date}&slot=${start}#book`)}`);
   if (!team) back("Please enter your team name.");
   if (!phone) back("Please enter a valid 10 digit mobile number.");
 
@@ -28,7 +31,7 @@ export async function bookSlot(formData: FormData) {
 
   await releaseStalePending(turf.id, date, start);
   const { data, error } = await db().from("bookings")
-    .insert({ turf_id: turf.id, date, start_hour: start, team_name: team, phone, price, payment_method: pay, status: pay === "online" ? "pending" : "confirmed" })
+    .insert({ turf_id: turf.id, date, start_hour: start, team_name: team, phone, customer_id: customer.id, price, payment_method: pay, status: pay === "online" ? "pending" : "confirmed" })
     .select("id").single();
   if (error) {
     if (error.code === "23505") back("Sorry, someone just booked this slot. Please pick another.");
@@ -65,5 +68,5 @@ export async function confirmPayment(bookingId: string, orderId: string, payment
 export async function cancelPending(formData: FormData) {
   const id = String(formData.get("id") || "");
   await db().from("bookings").update({ status: "cancelled" }).eq("id", id).eq("status", "pending").eq("payment_status", "unpaid");
-  redirect("/");
+  redirect("/book");
 }
