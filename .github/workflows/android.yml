@@ -69,13 +69,16 @@ jobs:
         with:
           name: ${{ env.AAB_NAME }}
           path: mobile/${{ env.AAB_NAME }}
-      - name: Publish to the "apps" release
-        if: github.ref_name == github.event.repository.default_branch
+      # The main branch publishes to "apps"; other branches to the "apps-test" pre-release.
+      - name: Publish to a release
         env:
           GH_TOKEN: ${{ github.token }}
+          MAIN: ${{ github.ref_name == github.event.repository.default_branch }}
         run: |
-          gh release view apps >/dev/null 2>&1 || gh release create apps --title "Android apps" --notes "Latest Turf Booking (customer) and Turf Admin APKs. Download on your phone and install." --target "$GITHUB_SHA"
-          gh release upload apps "$APK_NAME" --clobber
+          TAG=apps; PRE=
+          if [ "$MAIN" != true ]; then TAG=apps-test; PRE=--prerelease; fi
+          gh release view $TAG >/dev/null 2>&1 || gh release create $TAG $PRE --title "Android $TAG" --notes "Turf Booking (customer) and Turf Admin. Download an APK on your phone to install it. The AAB files are unsigned builds for the Play Store." --target "$GITHUB_SHA" || gh release view $TAG >/dev/null
+          gh release upload $TAG "$APK_NAME" "$AAB_NAME" --clobber
 
   # Opens the customer app on an Android emulator and checks that it does not crash.
   smoke:
@@ -99,6 +102,7 @@ jobs:
             sleep 20
             adb exec-out screencap -p > screen.png
             adb logcat -d > log.txt
+            adb shell dumpsys package in.turfbook.app | grep -E "versionCode|versionName" | tee package.txt
             adb shell pidof in.turfbook.app
       - uses: actions/upload-artifact@v5
         if: always()
@@ -107,3 +111,8 @@ jobs:
           path: |
             screen.png
             log.txt
+            package.txt
+      - if: always() && github.ref_name != github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload apps-test screen.png package.txt --clobber -R "$GITHUB_REPOSITORY"
