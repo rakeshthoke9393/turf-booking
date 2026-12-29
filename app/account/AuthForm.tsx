@@ -21,7 +21,7 @@ export default function AuthForm({ mode, next, error }: { mode: "login" | "signu
       <p className="center">{isNew ? "Already have an account? " : "New here? "}<Link href={authUrl(isNew ? "login" : "signup", to)} replace>{isNew ? "Log in" : "Create account"}</Link></p>
       {isNew
         ? <p className="muted center">By creating an account you agree to our <Link href="/privacy">privacy policy</Link>.</p>
-        : <p className="muted center">Forgot your password? <Link href="/privacy#contact">Contact us</Link></p>}
+        : <p className="center"><Link href={`/account/forgot?next=${encodeURIComponent(to)}`}>Forgot password?</Link></p>}
     </form>
   );
 }

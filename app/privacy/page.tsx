@@ -11,7 +11,7 @@ export default async function Privacy() {
   return (
     <>
       <Header title="Privacy policy" back="/account/profile" />
-      <p className="muted">Last updated: 28 December 2026. For the TurfBook website and the Turf Booking Android app{info.business && <>, run by {info.business}</>}.</p>
+      <p className="muted">Last updated: 29 December 2026. For the TurfBook website and the Turf Booking Android app{info.business && <>, run by {info.business}</>}.</p>
 
       <h2>What we collect</h2>
       <ul>
@@ -19,6 +19,7 @@ export default async function Privacy() {
         <li><b>Bookings:</b> team name, mobile number, turf, date, time, price and payment status.</li>
         <li><b>Online payments:</b> if you pay online, Razorpay handles the payment. We keep only the order and payment ID. We never see your card, UPI or bank details.</li>
         <li><b>Security:</b> your IP address with failed login and sign-up tries, removed after about one day, to stop password guessing.</li>
+        <li><b>Forgot password:</b> if you ask for a new password, we keep the request until you make one, or for about 7 days. The turf sends the link to your mobile number on WhatsApp.</li>
       </ul>
       <p>We do not collect your location, contacts, photos or files. There are no ads and no tracking.</p>
 
