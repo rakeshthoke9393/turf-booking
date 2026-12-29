@@ -1,12 +1,12 @@
 import Link from "next/link";
+import { Header, OwnerNav, RowLink } from "@/app/ui";
 import { listTurfs } from "@/lib/db";
 import { isOwner } from "@/lib/owner-auth";
 import { formatHour } from "@/lib/slots.mjs";
 import Login from "../Login";
-import Nav from "../Nav";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Turfs", robots: "noindex" };
+export const metadata = { title: "My turfs", robots: "noindex" };
 
 export default async function Turfs({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
@@ -14,17 +14,15 @@ export default async function Turfs({ searchParams }: { searchParams: Promise<Re
   const turfs = await listTurfs();
   return (
     <>
-      <Nav on="turfs" />
-      <h1>Turfs</h1>
-      {sp.deleted && <p className="ok">Turf deleted.</p>}
-      <Link className="btn" href="/owner/turfs/new">+ Add turf</Link>
+      <Header title="My turfs" />
+      {sp.deleted && <p className="ok" role="status">Turf deleted.</p>}
+      <p className="muted">Tap a turf to change its price, hours or details.</p>
       {turfs.map((t) => (
-        <Link key={t.id} href={`/owner/turfs/${t.id}`} className="card turf">
-          <strong>{t.name} {!t.active && <span className="muted">(hidden)</span>}</strong>
-          <span className="muted">{[t.area, t.city].filter(Boolean).join(", ")}</span>
-          <span>{formatHour(t.opening_hour)} – {formatHour(t.closing_hour)} · {t.slot_hours}-hour slots · ₹{t.price_per_slot}</span>
-        </Link>
+        <RowLink key={t.id} href={`/owner/turfs/${t.id}`} title={t.name}
+          note={<>{!t.active && <>Hidden from players<br /></>}{formatHour(t.opening_hour)} to {formatHour(t.closing_hour)}, ₹{t.price_per_slot} for {t.slot_hours} hour{t.slot_hours > 1 ? "s" : ""}</>} />
       ))}
+      <Link className="btn big outline" href="/owner/turfs/new">Add a turf</Link>
+      <OwnerNav on="turfs" />
     </>
   );
 }

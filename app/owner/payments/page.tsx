@@ -1,9 +1,10 @@
 import { headers } from "next/headers";
+import Submit from "@/app/Submit";
+import { Header } from "@/app/ui";
 import { isOwner } from "@/lib/owner-auth";
 import { onlineReady, paymentSettings } from "@/lib/payments";
 import { savePayments } from "../actions";
 import Login from "../Login";
-import Nav from "../Nav";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Payments", robots: "noindex" };
@@ -19,17 +20,17 @@ export default async function Payments({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <Nav on="payments" />
-      <h1>Payments</h1>
+      <Header title="How players pay" back="/owner/more" />
       {sp.saved && <p className="ok">Saved.</p>}
-      {!ready && s.mode !== "at_turf" && <p className="error">Online payment is on, but the Razorpay keys are missing. Teams will see &quot;Pay at the turf&quot; until you add them.</p>}
+      {!ready && s.mode !== "at_turf" && <p className="error">Online payment is on, but the Razorpay keys are missing. Players will pay at the turf until you add them below.</p>}
       <form action={savePayments} className="card">
-        <label>How teams pay</label>
-        <label className="radio"><input type="radio" name="mode" value="at_turf" defaultChecked={s.mode === "at_turf"} /> Pay at the turf only</label>
-        <label className="radio"><input type="radio" name="mode" value="both" defaultChecked={s.mode === "both"} /> Team chooses: online or at the turf</label>
-        <label className="radio"><input type="radio" name="mode" value="online" defaultChecked={s.mode === "online"} /> Online only (UPI, card, net banking)</label>
+        <label className="radio"><input type="radio" name="mode" value="at_turf" defaultChecked={s.mode === "at_turf"} /> At the turf</label>
+        <label className="radio"><input type="radio" name="mode" value="both" defaultChecked={s.mode === "both"} /> Player chooses: online or at the turf</label>
+        <label className="radio"><input type="radio" name="mode" value="online" defaultChecked={s.mode === "online"} /> Online only (UPI, card)</label>
 
-        <h2>Razorpay</h2>
+        <details open={!ready && s.mode !== "at_turf"}>
+        <summary>Online payment setup (Razorpay)</summary>
+        <p>{ready ? "Keys are saved. Online payment is ready." : "You need this only for online payment."}</p>
         <p className="muted">From Razorpay Dashboard → Account &amp; Settings → API Keys. Test keys start with rzp_test_ and take no real money.</p>
         <label htmlFor="razorpay_key_id">Key ID</label>
         <input id="razorpay_key_id" name="razorpay_key_id" defaultValue={s.razorpay_key_id} placeholder="rzp_live_…" />
@@ -39,9 +40,9 @@ export default async function Payments({ searchParams }: { searchParams: Promise
         <input id="razorpay_webhook_secret" name="razorpay_webhook_secret" type="password" autoComplete="off" />
         <p className="muted">In Razorpay → Webhooks, add <code>{webhookUrl}</code> with the event <b>order.paid</b> and the same webhook secret. This confirms a booking even if the team closes the app right after paying.</p>
         <label className="radio"><input type="checkbox" name="clear_keys" /> Remove saved secrets</label>
-        <button type="submit">Save</button>
+        </details>
+        <Submit className="big">Save</Submit>
       </form>
-      <p className="muted">Status: {ready ? "✅ Online payment ready" : "Pay at turf (no Razorpay keys)"}</p>
     </>
   );
 }

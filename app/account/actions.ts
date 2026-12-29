@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { currentCustomer, endSession, removeCustomer, startSession } from "@/lib/customer-auth";
 import { db } from "@/lib/db";
-import { checkPassword, hashPassword, MIN_PASSWORD, safeNext } from "@/lib/password.mjs";
+import { authUrl, checkPassword, hashPassword, MIN_PASSWORD, safeNext } from "@/lib/password.mjs";
 import { clientIp, recordAttempt, tooMany } from "@/lib/rate-limit";
 import { normalizePhone, nowInIndia } from "@/lib/slots.mjs";
 
@@ -10,8 +10,8 @@ const PER_PHONE = 8, PER_IP = 60; // many phones share one IP on Indian mobile n
 const WAIT = "Too many tries. Please wait 15 minutes and try again.";
 
 export async function signup(formData: FormData) {
-  const next = safeNext(formData.get("next"));
-  const fail = (msg: string) => redirect(`/account/signup?next=${encodeURIComponent(next)}&error=${encodeURIComponent(msg)}`);
+  const next = safeNext(formData.get("next"), "/book");
+  const fail = (msg: string) => redirect(authUrl("signup", next, msg));
   const name = String(formData.get("name") || "").trim().slice(0, 60);
   const phone = normalizePhone(formData.get("phone"));
   const password = String(formData.get("password") || "");
@@ -29,8 +29,8 @@ export async function signup(formData: FormData) {
 }
 
 export async function login(formData: FormData) {
-  const next = safeNext(formData.get("next"));
-  const fail = (msg: string) => redirect(`/account/login?next=${encodeURIComponent(next)}&error=${encodeURIComponent(msg)}`);
+  const next = safeNext(formData.get("next"), "/book");
+  const fail = (msg: string) => redirect(authUrl("login", next, msg));
   const phone = normalizePhone(formData.get("phone"));
   if (!phone) fail("Please enter a valid 10 digit mobile number.");
   const keys = [`login:${phone}`, `login-ip:${await clientIp()}`];
@@ -54,10 +54,10 @@ export async function saveProfile(formData: FormData) {
   const c = await currentCustomer();
   if (!c) redirect("/account/login");
   const name = String(formData.get("name") || "").trim().slice(0, 60);
-  if (!name) redirect("/account?error=" + encodeURIComponent("Please enter your name."));
+  if (!name) redirect("/account/profile?error=" + encodeURIComponent("Please enter your name."));
   const { error } = await db().from("customers").update({ name }).eq("id", c.id);
   if (error) throw new Error(error.message);
-  redirect("/account?saved=1");
+  redirect("/account/profile?saved=1");
 }
 
 export async function deleteAccount(formData: FormData) {

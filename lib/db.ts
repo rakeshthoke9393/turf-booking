@@ -14,6 +14,9 @@ export type Booking = {
   razorpay_order_id: string | null; razorpay_payment_id: string | null;
 };
 
+// A time the owner switched off for one day is a "blocked" row with this note. Any other note is a phone booking.
+export const CLOSED_NOTE = "Blocked by owner";
+
 // A booking waiting for online payment holds its slot for this long.
 export const PENDING_MINUTES = 15;
 
