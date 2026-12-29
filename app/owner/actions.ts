@@ -23,7 +23,7 @@ export async function login(formData: FormData) {
 }
 export async function logout() {
   await clearOwnerCookie();
-  redirect("/owner");
+  redirect("/");
 }
 async function guard() {
   if (!(await isOwner())) redirect("/owner");

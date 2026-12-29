@@ -4,7 +4,7 @@ Website and Android apps where cricket teams find free turfs and book slots, and
 
 ## Pages
 
-- `/` – launch page. `/book` – choose a location and a turf. Logged-out visitors get `/account/login` first; its logo and slogan are set in `app/Brand.tsx`.
+- `/` – first screen: Turf player or Turf owner, then login. `/book` – choose a location and a turf. Logged-out visitors get `/` first; the logo and slogan are set in `app/Brand.tsx`.
 - `/turf/<id>` – pick a day and tap a free time. `/turf/<id>/confirm` – sign up or log in if needed, then confirm.
 - `/booking/<id>` – confirmation, with a button to send the booking to the owner on WhatsApp.
 - `/account` – the player's own bookings. `/account/profile` – name, help, log out. Booking needs an account.
