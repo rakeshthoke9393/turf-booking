@@ -85,7 +85,7 @@ export async function resetPassword(formData: FormData) {
 
 export async function logout() {
   await endSession();
-  redirect("/book");
+  redirect("/account/login");
 }
 
 export async function saveProfile(formData: FormData) {

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { currentCustomer } from "@/lib/customer-auth";
 import { listTurfs, type Turf } from "@/lib/db";
 import { slotPrice, turfSlots } from "@/lib/slots.mjs";
 import Pending from "../Pending";
@@ -14,6 +16,8 @@ const placeOf = (t: Turf) => t.area || t.city;
 // Step 1: choose a location and a turf.
 export default async function Book({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
+  // Opening the app logged out starts at the login page.
+  if (!(await currentCustomer())) redirect("/account/login");
   const turfs = await listTurfs({ activeOnly: true });
   const places = [...new Set(turfs.map(placeOf).filter(Boolean))].sort();
   // The link wins, else the location picked last time.
