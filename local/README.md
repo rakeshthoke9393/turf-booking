@@ -11,7 +11,7 @@ Ye testing ke liye hai. Play Store wali app ko internet wala database chahiye (S
 ## Kholna
 
 - App: http://localhost:3000
-- Admin panel: http://localhost:3000/owner (password: `OWNER_PASSWORD`)
+- Admin panel: http://localhost:3000/owner (ID: turf ka owner mobile number, password: `OWNER_PASSWORD`)
 - Database dekhna aur edit karna: http://localhost:8080 (System: PostgreSQL, Server: `db`, Username: `postgres`, Password: `DB_PASSWORD`, Database: `turfbook`)
 - Sab theek hai ya nahi: http://localhost:3000/api/health
 
