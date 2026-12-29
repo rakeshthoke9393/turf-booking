@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { currentCustomer } from "@/lib/customer-auth";
 import { longDate } from "@/lib/dates";
 import { db, isStalePending, listTurfs, type Booking } from "@/lib/db";
@@ -11,19 +12,7 @@ export const metadata = { title: "My bookings" };
 
 export default async function MyBookings() {
   const c = await currentCustomer();
-  if (!c) {
-    return (
-      <>
-        <Header title="My bookings" />
-        <div className="card center">
-          <p>Log in to see your bookings.</p>
-          <Link className="btn big" href="/account/login?next=/account">Log in</Link>
-          <p>New here? <Link href="/book">Book your first slot</Link></p>
-        </div>
-        <PlayerNav on="bookings" />
-      </>
-    );
-  }
+  if (!c) redirect("/account/login?next=/account");
   const { data, error } = await db().from("bookings").select("*").eq("customer_id", c.id).order("date", { ascending: false }).order("start_hour", { ascending: false }).limit(50);
   if (error) throw new Error(error.message);
   const turfs = new Map((await listTurfs()).map((t) => [t.id, t]));

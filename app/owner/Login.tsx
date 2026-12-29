@@ -6,7 +6,7 @@ import { login } from "./actions";
 export default function Login({ error }: { error?: string }) {
   return (
     <>
-      <Header title="Owner login" back="/book" />
+      <Header title="Owner login" back="/account/login" />
       <form action={login} className="card">
         <p className="muted">Only for turf owners. Players do not need this.</p>
         {error && <p className="error" role="alert">{error === "wait" ? "Too many tries. Please wait 15 minutes." : "Wrong password."}</p>}

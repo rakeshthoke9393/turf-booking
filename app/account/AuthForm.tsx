@@ -13,7 +13,7 @@ export default function AuthForm({ mode, next, error }: { mode: "login" | "signu
       {error && <p className="error" role="alert">{error}</p>}
       <input type="hidden" name="next" value={to} />
       {isNew && <><label htmlFor="name">Your name</label><input id="name" name="name" required maxLength={60} autoComplete="name" /></>}
-      <label htmlFor="phone">Mobile number</label>
+      <label htmlFor="phone">{isNew ? "Mobile number" : "ID (your mobile number)"}</label>
       <input id="phone" name="phone" type="tel" required autoComplete="tel" placeholder="10 digits" />
       <label htmlFor="password">{isNew ? "Make a password" : "Password"}</label>
       <input id="password" name="password" type="password" required minLength={isNew ? MIN_PASSWORD : undefined} autoComplete={isNew ? "new-password" : "current-password"} placeholder={isNew ? `At least ${MIN_PASSWORD} letters or numbers` : undefined} />

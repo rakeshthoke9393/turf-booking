@@ -91,3 +91,9 @@ code { overflow-wrap: anywhere; }
 .pending.show { opacity: 1; animation: load .8s .1s ease-in-out infinite alternate both; }
 @keyframes load { from { transform: scaleX(.15); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .pending.show { animation: none; } }
+
+.brand { padding-top: 24px; text-align: center; }
+.brand .logo { width: 112px; height: 112px; margin: 0 auto; }
+.brand .logo img { width: 100%; height: 100%; object-fit: contain; }
+.brand .slogan { min-height: 1.5em; margin: 8px 0 12px; }
+form.card > h2 { margin-top: 0; }
