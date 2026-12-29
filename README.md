@@ -4,7 +4,7 @@ Website and Android apps where cricket teams find free turfs and book slots, and
 
 ## Pages
 
-- `/` – launch page. `/book` – choose a turf (skipped while there is only one).
+- `/` – launch page. `/book` – choose a location and a turf.
 - `/turf/<id>` – pick a day and tap a free time. `/turf/<id>/confirm` – sign up or log in if needed, then confirm.
 - `/booking/<id>` – confirmation, with a button to send the booking to the owner on WhatsApp.
 - `/account` – the player's own bookings. `/account/profile` – name, help, log out. Booking needs an account.

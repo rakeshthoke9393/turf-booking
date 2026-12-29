@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { activeBookings, getTurf, listTurfs } from "@/lib/db";
+import { activeBookings, getTurf } from "@/lib/db";
 import { DAYS_AHEAD, longDate } from "@/lib/dates";
 import { addDays, isBookable, isValidDate, nowInIndia, slotLabel, slotPrice, turfSlots } from "@/lib/slots.mjs";
 import DayStrip from "@/app/DayStrip";
@@ -15,8 +15,7 @@ const PARTS: [string, number, number][] = [["Morning", 0, 12], ["Afternoon", 12,
 export default async function TurfPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const { id } = await params;
   const sp = await searchParams;
-  const turfs = await listTurfs({ activeOnly: true });
-  const turf = turfs.find((t) => t.id === id) ?? await getTurf(id);
+  const turf = await getTurf(id);
   if (!turf || !turf.active) notFound();
   const starts = turfSlots(turf);
   const today = nowInIndia().date;
@@ -30,7 +29,7 @@ export default async function TurfPage({ params, searchParams }: { params: Promi
 
   return (
     <>
-      <Header title={turf.name} back={turfs.length > 1 ? "/book" : undefined} />
+      <Header title={turf.name} back="/book" />
       <p className="muted">{turf.address}{turf.map_url && <> · <a href={turf.map_url}>Open map</a></>}</p>
       {sp.error && <p className="error" role="alert">{sp.error}</p>}
 

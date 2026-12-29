@@ -1,32 +1,31 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { listTurfs } from "@/lib/db";
+import { cookies } from "next/headers";
+import { listTurfs, type Turf } from "@/lib/db";
 import { slotPrice, turfSlots } from "@/lib/slots.mjs";
 import Pending from "../Pending";
+import LocationSelect from "./LocationSelect";
 import { Header, Icon, PlayerNav } from "../ui";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Book a turf" };
 
-// Step 1: choose a turf. Skipped while there is only one.
+const placeOf = (t: Turf) => t.area || t.city;
+
+// Step 1: choose a location and a turf.
 export default async function Book({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const turfs = await listTurfs({ activeOnly: true });
-  if (turfs.length === 1) redirect(`/turf/${encodeURIComponent(turfs[0].id)}`);
-  const areas = [...new Set(turfs.map((t) => t.area).filter(Boolean))].sort();
-  const area = sp.area && areas.includes(sp.area) ? sp.area : "";
+  const places = [...new Set(turfs.map(placeOf).filter(Boolean))].sort();
+  // The link wins, else the location picked last time.
+  const wanted = sp.area ?? (await cookies()).get("location")?.value ?? "";
+  const place = places.includes(wanted) ? wanted : "";
 
   return (
     <>
       <Header title="Choose a turf" />
-      {areas.length > 1 && (
-        <div className="pills">
-          <Link href="/book" className={area ? "" : "on"}>All areas</Link>
-          {areas.map((a) => <Link key={a} href={`/book?area=${encodeURIComponent(a)}`} className={a === area ? "on" : ""}>{a}</Link>)}
-        </div>
-      )}
+      {places.length > 0 && <LocationSelect places={places} value={place} />}
       {turfs.length === 0 && <p className="card">No turf is open for booking right now. Please check again later.</p>}
-      {turfs.filter((t) => !area || t.area === area).map((t) => {
+      {turfs.filter((t) => !place || placeOf(t) === place).map((t) => {
         const prices = turfSlots(t).map((s) => slotPrice(t, s));
         return (
           <Link key={t.id} href={`/turf/${t.id}`} className="rowlink">
