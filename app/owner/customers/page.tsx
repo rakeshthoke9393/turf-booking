@@ -1,12 +1,13 @@
+import Submit from "@/app/Submit";
+import { Header, OwnerNav } from "@/app/ui";
 import { CUSTOMER_FIELDS, type Customer } from "@/lib/customer-auth";
 import { db } from "@/lib/db";
 import { isOwner } from "@/lib/owner-auth";
 import { deleteCustomer, saveCustomer } from "../actions";
 import Login from "../Login";
-import Nav from "../Nav";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Customers", robots: "noindex" };
+export const metadata = { title: "Players", robots: "noindex" };
 
 const MAX = 100;
 
@@ -24,33 +25,34 @@ export default async function Customers({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <Nav on="customers" />
-      <h1>Customers</h1>
+      <Header title="Players" />
       {sp.saved && <p className="ok">Saved.</p>}
-      {sp.deleted && <p className="ok">Customer deleted.</p>}
+      {sp.deleted && <p className="ok">Player deleted.</p>}
       {sp.error && <p className="error">{sp.error}</p>}
       <form action="/owner/customers" className="filters">
-        <div><label htmlFor="q">Search</label><input id="q" name="q" defaultValue={q} placeholder="Name or mobile" /></div>
+        <div><input name="q" type="search" aria-label="Search players" defaultValue={q} placeholder="Name or mobile" /></div>
         <button type="submit">Search</button>
       </form>
-      <p className="muted">{count ?? 0} {count === 1 ? "customer" : "customers"}{(count ?? 0) > MAX && `, showing the newest ${MAX}`}</p>
+      <p className="muted">{count ?? 0} {count === 1 ? "player" : "players"}{(count ?? 0) > MAX && `, showing the newest ${MAX}`}</p>
       {rows.map((c) => (
         <details key={c.id} className="card">
-          <summary><b>{c.name}</b> · {c.phone}<br /><span className="muted">Joined {day(c.created_at)} · last login {day(c.last_login_at)}</span></summary>
+          <summary><span><b>{c.name}</b><br />{c.phone}</span><u>Edit</u></summary>
+          <p className="muted">Joined {day(c.created_at)}, last login {day(c.last_login_at)}</p>
           <form action={saveCustomer}>
             <input type="hidden" name="id" value={c.id} />
             <label>Name<input name="name" required maxLength={60} defaultValue={c.name} /></label>
             <label>Mobile<input name="phone" required inputMode="tel" defaultValue={c.phone} /></label>
-            <label>New password (leave empty to keep)<input name="password" type="text" autoComplete="off" /></label>
-            <button type="submit">Save</button>
+            <label>New password, only if they forgot it<input name="password" type="text" autoComplete="off" /></label>
+            <Submit>Save</Submit>
           </form>
           <form action={deleteCustomer}>
             <input type="hidden" name="id" value={c.id} />
             <label className="radio"><input type="checkbox" name="sure" required /> Delete this account and cancel its coming bookings</label>
-            <button className="danger">Delete</button>
+            <Submit className="danger">Delete player</Submit>
           </form>
         </details>
       ))}
+      <OwnerNav on="customers" />
     </>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getAppInfo } from "@/lib/app-info";
+import { Header } from "../ui";
 import Contact from "../Contact";
 
 export const dynamic = "force-dynamic";
@@ -9,8 +10,7 @@ export default async function Privacy() {
   const info = await getAppInfo();
   return (
     <>
-      <p><Link href="/book">← TurfBook</Link></p>
-      <h1>Privacy policy</h1>
+      <Header title="Privacy policy" back="/account/profile" />
       <p className="muted">Last updated: 28 December 2026. For the TurfBook website and the Turf Booking Android app{info.business && <>, run by {info.business}</>}.</p>
 
       <h2>What we collect</h2>

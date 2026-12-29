@@ -29,8 +29,8 @@ export default function PayButton(p: { bookingId: string; orderId: string; keyId
   return (
     <>
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />
-      {msg && <p className="error">{msg}</p>}
-      <button onClick={pay} disabled={busy}>{busy ? "Confirming…" : `Pay ₹${p.amount}`}</button>
+      {msg && <p className="error" role="alert">{msg}</p>}
+      <button className="big" onClick={pay} disabled={busy}>{busy ? "Confirming…" : `Pay ₹${p.amount}`}</button>
     </>
   );
 }

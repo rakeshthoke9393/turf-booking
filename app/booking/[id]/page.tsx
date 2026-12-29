@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { Header, PlayerNav } from "@/app/ui";
 import { db, getTurf, isStalePending, type Booking } from "@/lib/db";
 import { longDate } from "@/lib/dates";
 import { slotLabel } from "@/lib/slots.mjs";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Your booking" };
 
 export default async function BookingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -15,21 +17,40 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
   if (b.status === "pending" && !isStalePending(b)) redirect(`/booking/${id}/pay`);
   const turf = await getTurf(b.turf_id);
   if (!turf) notFound();
-  const when = `${longDate(b.date)}, ${slotLabel(b.start_hour, turf.slot_hours)}`;
+  const time = slotLabel(b.start_hour, turf.slot_hours);
   const paid = b.payment_status === "paid";
   const ok = b.status === "confirmed";
-  const msg = `New booking at ${turf.name}\nTeam: ${b.team_name}\nWhen: ${when}\nPhone: ${b.phone}\n${paid ? `Paid online ₹${b.price}` : `Will pay ₹${b.price} at turf`}\nBooking ID: ${b.id.slice(0, 8)}`;
+  const unpaidOnline = b.status === "pending" || (b.status === "cancelled" && !paid && b.payment_method === "online");
+  const msg = `New booking at ${turf.name}\nTeam: ${b.team_name}\nWhen: ${longDate(b.date)}, ${time}\nPhone: ${b.phone}\n${paid ? `Paid online ₹${b.price}` : `Will pay ₹${b.price} at turf`}\nBooking ID: ${b.id.slice(0, 8)}`;
   const wa = `https://wa.me/${turf.owner_phone.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`;
 
   return (
-    <div className="card">
-      {ok ? <h1>✅ Booking confirmed</h1> : b.status === "pending" || (b.status === "cancelled" && !paid && b.payment_method === "online") ? <h1>Payment not completed</h1> : <h1>Booking cancelled</h1>}
-      {!ok && paid && <p className="error">Your payment was received but this slot is no longer available. Please call the owner for a refund.</p>}
-      <p><strong>{turf.name}</strong><br /><span className="muted">{turf.address}</span></p>
-      <p>{when}<br />Team: {b.team_name}<br />{paid ? `Paid online ₹${b.price}` : `Pay ₹${b.price} at the turf`}<br /><span className="muted">Booking ID: {b.id.slice(0, 8)}</span></p>
-      {ok && <a className="btn" href={wa}>Send booking to owner on WhatsApp</a>}
-      <p><Link href="/account">My bookings</Link> · <Link href="/book">Book another slot</Link></p>
-      <p className="muted">To cancel, call the owner on {turf.owner_phone}.</p>
-    </div>
+    <>
+      <Header title="Your booking" back="/account" />
+      <div className={`banner ${ok ? "good" : "bad"}`}>{ok ? "Your slot is booked" : unpaidOnline ? "Not booked: payment was not completed" : "This booking is cancelled"}</div>
+      {!ok && paid && <p className="error">Your payment was received but this slot is no longer available. Please call the turf for a refund.</p>}
+      <div className="card summary">
+        <strong>{turf.name}</strong>
+        <span>{longDate(b.date)}</span>
+        <span>{time}</span>
+        {(ok || paid) && <b className="price">{paid ? `₹${b.price} paid` : `Pay ₹${b.price} at the turf`}</b>}
+        <span className="muted">{turf.address}{turf.map_url && <> · <a href={turf.map_url}>Open map</a></>}</span>
+        <span className="muted">Booked for {b.team_name} · ID {b.id.slice(0, 8)}</span>
+      </div>
+      {ok ? (
+        <>
+          <a className="btn big" href={wa}>Tell the turf on WhatsApp</a>
+          <p className="muted center">Optional. Your slot is already booked.</p>
+          <a className="btn big outline" href={`tel:${turf.owner_phone}`}>Call the turf</a>
+          <p className="muted center">To cancel or change the time, call the turf.</p>
+        </>
+      ) : (
+        <>
+          <Link className="btn big" href={`/turf/${turf.id}`}>Book another time</Link>
+          {paid && <a className="btn big outline" href={`tel:${turf.owner_phone}`}>Call the turf</a>}
+        </>
+      )}
+      <PlayerNav on="bookings" />
+    </>
   );
 }

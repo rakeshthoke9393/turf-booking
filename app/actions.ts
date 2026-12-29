@@ -12,16 +12,19 @@ export async function bookSlot(formData: FormData) {
   const start = Number(formData.get("start"));
   const team = String(formData.get("team") || "").trim().slice(0, 60);
   const phone = normalizePhone(formData.get("phone"));
-  const back = (msg: string) => redirect(`/turf/${encodeURIComponent(turfId)}?date=${encodeURIComponent(date)}&slot=${start}&error=${encodeURIComponent(msg)}#book`);
+  const q = `date=${encodeURIComponent(date)}`;
+  // Wrong details: stay on the confirm screen. Slot not available: go back to the times.
+  const fix = (msg: string) => redirect(`/turf/${encodeURIComponent(turfId)}/confirm?${q}&slot=${start}&error=${encodeURIComponent(msg)}`);
+  const back = (msg: string) => redirect(`/turf/${encodeURIComponent(turfId)}?${q}&error=${encodeURIComponent(msg)}`);
 
   const turf = await getTurf(turfId);
   if (!turf || !turf.active) redirect("/book");
-  if (!isValidDate(date) || !turfSlots(turf).includes(start)) back("Please pick a valid slot.");
-  if (!isBookable(date, start)) back("This slot can no longer be booked.");
+  if (!isValidDate(date) || !turfSlots(turf).includes(start)) back("Please pick a time.");
+  if (!isBookable(date, start)) back("This time can no longer be booked. Please pick another.");
   const customer = await currentCustomer();
-  if (!customer) redirect(`/account/login?next=${encodeURIComponent(`/turf/${turfId}?date=${date}&slot=${start}#book`)}`);
-  if (!team) back("Please enter your team name.");
-  if (!phone) back("Please enter a valid 10 digit mobile number.");
+  if (!customer) redirect(`/turf/${encodeURIComponent(turfId)}/confirm?${q}&slot=${start}&mode=login`);
+  if (!team) fix("Please enter your name or team name.");
+  if (!phone) fix("Please enter a valid 10 digit mobile number.");
 
   const settings = await paymentSettings();
   const choices = paymentChoices(settings);
@@ -34,7 +37,7 @@ export async function bookSlot(formData: FormData) {
     .insert({ turf_id: turf.id, date, start_hour: start, team_name: team, phone, customer_id: customer.id, price, payment_method: pay, status: pay === "online" ? "pending" : "confirmed" })
     .select("id").single();
   if (error) {
-    if (error.code === "23505") back("Sorry, someone just booked this slot. Please pick another.");
+    if (error.code === "23505") back("Sorry, someone just booked this time. Please pick another.");
     throw new Error(error.message);
   }
   const id = data!.id as string;
@@ -45,7 +48,7 @@ export async function bookSlot(formData: FormData) {
     } catch (e) {
       console.error(e);
       await db().from("bookings").update({ status: "cancelled" }).eq("id", id);
-      back("Online payment is not working right now. Please try again or pay at the turf.");
+      fix("Online payment is not working right now. Please try again or pay at the turf.");
     }
     redirect(`/booking/${id}/pay`);
   }

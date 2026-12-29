@@ -4,18 +4,18 @@ Website and Android apps where cricket teams find free turfs and book slots, and
 
 ## Pages
 
-- `/` – teams pick a date, area and time, and see which turfs are free.
-- `/turf/<id>` – one turf's slots for a day; book with team name and mobile, pay online or at the turf.
+- `/` – launch page. `/book` – choose a turf (skipped while there is only one).
+- `/turf/<id>` – pick a day and tap a free time. `/turf/<id>/confirm` – sign up or log in if needed, then confirm.
 - `/booking/<id>` – confirmation, with a button to send the booking to the owner on WhatsApp.
-- `/account` – player sign-up, login, own bookings and details. Booking needs an account.
+- `/account` – the player's own bookings. `/account/profile` – name, help, log out. Booking needs an account.
 - `/privacy`, `/delete-account` – public pages that Google Play asks for.
 - `/api/health` – setup check (yes/no answers only).
 - `/owner` – admin panel (password `OWNER_PASSWORD`):
-  - **Bookings**: per turf and day; cancel, block slots for phone or walk-in bookings.
-  - **Turfs**: add, edit, hide or delete turfs; opening hours, slot length, price, and per-slot price or closed slots.
-  - **Customers**: search, edit, set a new password, delete.
-  - **App info**: contact details shown on the public pages.
-  - **Payments**: pay at turf, online, or both; Razorpay keys.
+  - **Bookings**: per turf and day; turn a time ON or OFF for that day, close the whole day, save phone bookings, cancel.
+  - **My turfs**: add, edit, hide or delete turfs; opening hours, slot length, price, and per-slot price or closed slots.
+  - **Players**: search, edit, set a new password, delete.
+  - **More > Help contact**: contact details shown on the public pages.
+  - **More > How players pay**: at the turf, online, or both; Razorpay keys.
 
 Double booking is prevented by a unique index in the database. An online booking holds its slot for 15 minutes while the team pays.
 
@@ -37,7 +37,7 @@ Import the repository at https://vercel.com/new and add the same environment var
 ## Online payment (Razorpay)
 
 1. In Razorpay, copy the Key ID and Key secret (Account & Settings > API Keys). Test keys (`rzp_test_…`) take no real money.
-2. In the admin panel, open **Payments**, paste them, pick "Team chooses" or "Online only", and save.
+2. In the admin panel, open **More > How players pay**, paste them, pick "Player chooses" or "Online only", and save.
 3. In Razorpay > Webhooks, add the webhook URL shown on the Payments page with the event `order.paid` and a secret; paste the same secret in the Payments page.
 
 If keys are missing, teams only see "Pay at the turf".
