@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { activeBookings, CLOSED_NOTE, db, getTurf, releaseStalePending } from "@/lib/db";
-import { clearOwnerCookie, isOwner, passwordMatches, setOwnerCookie } from "@/lib/owner-auth";
+import { clearOwnerCookie, isOwner, ownerLoginMatches, ownerPasswordMatches, saveOwnerLogin, setOwnerCookie } from "@/lib/owner-auth";
 import { paymentSettings, savePaymentSettings, type PaymentMode } from "@/lib/payments";
 import { saveAppInfo } from "@/lib/app-info";
 import { removeCustomer } from "@/lib/customer-auth";
@@ -14,7 +14,7 @@ import { isBookable, isValidDate, normalizePhone, nowInIndia, slotStarts, slugif
 export async function login(formData: FormData) {
   const key = `owner-ip:${await clientIp()}`;
   if (await tooMany(key, 10)) redirect("/owner?error=wait");
-  if (!passwordMatches(String(formData.get("password") || ""))) {
+  if (!(await ownerLoginMatches(normalizePhone(formData.get("phone")), String(formData.get("password") || "")))) {
     await recordAttempt(key);
     redirect("/owner?error=1");
   }
@@ -27,6 +27,22 @@ export async function logout() {
 }
 async function guard() {
   if (!(await isOwner())) redirect("/owner");
+}
+export async function changeOwnerLogin(formData: FormData) {
+  await guard();
+  const fail = (msg: string) => redirect(`/owner/login-details?error=${encodeURIComponent(msg)}`);
+  const phone = normalizePhone(formData.get("phone"));
+  const password = String(formData.get("password") || "");
+  if (!phone) fail("Please enter a valid 10 digit mobile number.");
+  if (password.length < MIN_PASSWORD || password.length > 200) fail(`Password must be at least ${MIN_PASSWORD} characters.`);
+  const key = `owner-ip:${await clientIp()}`;
+  if (await tooMany(key, 10)) fail("Too many tries. Please wait 15 minutes.");
+  if (!(await ownerPasswordMatches(String(formData.get("old") || "")))) {
+    await recordAttempt(key);
+    fail("The password you use now is wrong.");
+  }
+  await saveOwnerLogin(phone!, password);
+  redirect("/owner/login-details?saved=1");
 }
 function safeBack(v: FormDataEntryValue | null) {
   const s = String(v || "");

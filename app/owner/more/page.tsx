@@ -18,6 +18,7 @@ export default async function More() {
       <Header title="More" />
       <RowLink href="/owner/payments" title="How players pay" note={choices.length > 1 ? "Online or at the turf" : choices[0] === "online" ? "Online only" : "At the turf"} />
       <RowLink href="/owner/app-info" title="Help contact for players" note={info.email || "Not filled yet. Google Play needs this."} />
+      <RowLink href="/owner/login-details" title="My ID and password" />
       <RowLink href="/book" title="See the player side" />
       <form action={logout}><Submit className="secondary big">Log out</Submit></form>
       <OwnerNav on="more" />

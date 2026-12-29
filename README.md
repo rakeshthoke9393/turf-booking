@@ -9,10 +9,10 @@ Website and Android apps where cricket teams find free turfs and book slots, and
 - `/booking/<id>` – confirmation, with a button to send the booking to the owner on WhatsApp.
 - `/account` – the player's own bookings. `/account/profile` – name, help, log out. Booking needs an account.
 - `/account/forgot`, `/account/reset` – a player who forgot the password asks for a link; the admin sends it on WhatsApp from the Players tab. A link works once, for 24 hours.
-- `/owner/forgot` – how to change `OWNER_PASSWORD` in Vercel.
+- `/owner/forgot` – how to get back in by changing `OWNER_PASSWORD` in Vercel, which cancels the login saved in the panel.
 - `/privacy`, `/delete-account` – public pages that Google Play asks for.
 - `/api/health` – setup check (yes/no answers only).
-- `/owner` – admin panel (password `OWNER_PASSWORD`):
+- `/owner` – admin panel (first login: ID = owner mobile number of a turf, password = `OWNER_PASSWORD`; change both in **More > My ID and password**):
   - **Bookings**: per turf and day; turn a time ON or OFF for that day, close the whole day, save phone bookings, cancel.
   - **My turfs**: add, edit, hide or delete turfs; opening hours, slot length, price, and per-slot price or closed slots.
   - **Players**: search, edit, send a new password link, delete.
