@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Submit from "../Submit";
 import { Header } from "../ui";
 import { login } from "./actions";
@@ -12,6 +13,7 @@ export default function Login({ error }: { error?: string }) {
         <label htmlFor="password">Owner password</label>
         <input id="password" type="password" name="password" required autoComplete="current-password" />
         <Submit className="big">Log in</Submit>
+        <p className="center"><Link href="/owner/forgot">Forgot password?</Link></p>
       </form>
     </>
   );

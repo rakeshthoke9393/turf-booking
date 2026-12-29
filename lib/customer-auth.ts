@@ -2,6 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { createHash, randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
+import { clearResetRequest } from "@/lib/password-reset";
 
 export type Customer = { id: string; name: string; phone: string; created_at: string; last_login_at: string | null };
 // Never select password_hash where it is not needed.
@@ -45,6 +46,7 @@ export async function removeCustomer(id: string, today: string) {
     () => db().from("bookings").update({ team_name: "Deleted user", phone: "-" }).eq("customer_id", id),
     () => db().from("customers").delete().eq("id", id),
   ];
+  await clearResetRequest(id);
   for (const step of steps) {
     const { error } = await step();
     if (error) throw new Error(error.message);

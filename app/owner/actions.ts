@@ -6,6 +6,7 @@ import { clearOwnerCookie, isOwner, passwordMatches, setOwnerCookie } from "@/li
 import { paymentSettings, savePaymentSettings, type PaymentMode } from "@/lib/payments";
 import { saveAppInfo } from "@/lib/app-info";
 import { removeCustomer } from "@/lib/customer-auth";
+import { clearResetRequest } from "@/lib/password-reset";
 import { hashPassword, MIN_PASSWORD } from "@/lib/password.mjs";
 import { clientIp, recordAttempt, tooMany } from "@/lib/rate-limit";
 import { isBookable, isValidDate, normalizePhone, nowInIndia, slotStarts, slugify, turfSlots } from "@/lib/slots.mjs";
@@ -187,8 +188,16 @@ export async function saveCustomer(formData: FormData) {
   if (password) {
     const { error: e } = await db().from("customer_sessions").delete().eq("customer_id", id);
     if (e) throw new Error(e.message);
+    await clearResetRequest(id);
   }
   redirect("/owner/customers?saved=1");
+}
+
+// Remove a "forgot password" request from the list.
+export async function dismissReset(formData: FormData) {
+  await guard();
+  await clearResetRequest(String(formData.get("id")));
+  redirect("/owner/customers");
 }
 
 export async function deleteCustomer(formData: FormData) {

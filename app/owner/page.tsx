@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { activeBookings, CLOSED_NOTE, listTurfs } from "@/lib/db";
 import { isOwner } from "@/lib/owner-auth";
+import { waitingForReset } from "@/lib/password-reset";
 import { longDate } from "@/lib/dates";
 import { addDays, isValidDate, nowInIndia, slotLabel, slotPrice, turfSlots } from "@/lib/slots.mjs";
 import DayStrip from "../DayStrip";
 import Submit, { Switch } from "../Submit";
-import { Header, OwnerNav } from "../ui";
+import { Header, OwnerNav, RowLink } from "../ui";
 import { blockSlot, cancelBooking, setDay, setSlot } from "./actions";
 import Login from "./Login";
 
@@ -23,7 +24,7 @@ export default async function Owner({ searchParams }: { searchParams: Promise<Re
     return <><Header title="Bookings" /><div className="card center"><p>Add your turf to start getting bookings.</p><Link className="btn big" href="/owner/turfs/new">Add my turf</Link></div><OwnerNav on="bookings" /></>;
   }
   const turf = turfs.find((t) => t.id === sp.turf) ?? turfs[0];
-  const bookings = await activeBookings(turf.id, date);
+  const [bookings, waiting] = await Promise.all([activeBookings(turf.id, date), waitingForReset()]);
   const bySlot = new Map(bookings.map((b) => [b.start_hour, b]));
   const starts = turfSlots(turf);
   const over = (s: number) => date < today || (date === today && s <= hour);
@@ -44,6 +45,7 @@ export default async function Owner({ searchParams }: { searchParams: Promise<Re
   return (
     <>
       <Header title={turf.name} />
+      {waiting.length > 0 && <RowLink href="/owner/customers" title={`${waiting.length} ${waiting.length === 1 ? "player" : "players"} forgot their password`} note="Tap to send a link on WhatsApp" />}
       {turfs.length > 1 && (
         <div className="pills">{turfs.map((t) => <Link key={t.id} href={link(date, t.id)} className={t.id === turf.id ? "on" : ""}>{t.name}</Link>)}</div>
       )}
