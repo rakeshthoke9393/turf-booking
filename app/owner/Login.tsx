@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Brand from "../Brand";
 import Submit from "../Submit";
 import { Header } from "../ui";
 import { login } from "./actions";
@@ -6,9 +7,10 @@ import { login } from "./actions";
 export default function Login({ error }: { error?: string }) {
   return (
     <>
-      <Header title="Owner login" back="/account/login" />
+      <Header title="Turf owner" back="/" />
+      <Brand />
       <form action={login} className="card">
-        <p className="muted">Only for turf owners. Players do not need this.</p>
+        <h2>Log in</h2>
         {error && <p className="error" role="alert">{error === "wait" ? "Too many tries. Please wait 15 minutes." : "Wrong password."}</p>}
         <label htmlFor="password">Owner password</label>
         <input id="password" type="password" name="password" required autoComplete="current-password" />

@@ -1,4 +1,4 @@
-// Logo and slogan at the top of the login page. The spaces stay empty until these are filled in.
+// Logo and slogan at the top of the first page and the login pages. The spaces stay empty until these are filled in.
 const LOGO = ""; // an image in /public, e.g. "/logo.png"
 const SLOGAN = "";
 

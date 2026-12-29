@@ -1,15 +1,20 @@
 import Link from "next/link";
+import Brand from "./Brand";
+import Pending from "./Pending";
+import { Icon } from "./ui";
 
 export const metadata = { title: "TurfBook · Book a turf in Nashik" };
 
-// Launch page: players go to booking, turf owners go to the admin panel.
-export default function Launch() {
+// First screen of the app and after every logout: choose player or owner, then log in.
+export default function Start() {
   return (
-    <section className="hero">
-      <h1>TurfBook</h1>
-      <p>Book a turf in Nashik. Pick a day, pick a time, done.</p>
-      <Link href="/book" className="btn big">Book a turf</Link>
-      <p className="muted">Own a turf? <Link href="/owner">Owner login</Link></p>
-    </section>
+    <>
+      <Brand />
+      <nav className="choose" aria-label="Who are you?">
+        <Link href="/account/login"><Icon name="ball" /><strong>Turf player</strong><span>Book a turf</span><Pending /></Link>
+        <Link href="/owner"><Icon name="turf" /><strong>Turf owner</strong><span>Manage my turf</span><Pending /></Link>
+      </nav>
+      <p className="muted center"><Link href="/privacy#contact">Help</Link> · <Link href="/privacy">Privacy policy</Link></p>
+    </>
   );
 }

@@ -16,8 +16,8 @@ const placeOf = (t: Turf) => t.area || t.city;
 // Step 1: choose a location and a turf.
 export default async function Book({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
-  // Opening the app logged out starts at the login page.
-  if (!(await currentCustomer())) redirect("/account/login");
+  // Opening the app logged out starts at the player or owner choice.
+  if (!(await currentCustomer())) redirect("/");
   const turfs = await listTurfs({ activeOnly: true });
   const places = [...new Set(turfs.map(placeOf).filter(Boolean))].sort();
   // The link wins, else the location picked last time.
