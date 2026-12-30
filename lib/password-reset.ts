@@ -38,7 +38,7 @@ export async function resetWhatsAppLink(c: WithHash) {
   const h = await headers();
   const host = h.get("x-forwarded-host") || h.get("host");
   const link = `${h.get("x-forwarded-proto") || "https"}://${host}/account/reset?t=${makeResetToken(secret(), c.id, c.password_hash)}`;
-  const msg = `Hi ${c.name}, tap this link to make a new TurfBook password:\n${link}\n\nIt works once, for ${RESET_HOURS} hours. Do not share it with anyone.`;
+  const msg = `Hi ${c.name}, tap this link to make a new BookMyTurf password:\n${link}\n\nIt works once, for ${RESET_HOURS} hours. Do not share it with anyone.`;
   return `https://wa.me/${c.phone.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`;
 }
 

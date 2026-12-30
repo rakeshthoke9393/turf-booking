@@ -17,7 +17,7 @@ export default async function Reset({ searchParams }: { searchParams: Promise<Re
         <Header title="New password" />
         <div className="card">
           <h2>Password changed</h2>
-          <p>Open the Turf Booking app and log in with your new password, or log in here.</p>
+          <p>Open the BookMyTurf app and log in with your new password, or log in here.</p>
           <Link className="btn big" href="/account/login">Log in</Link>
         </div>
       </>

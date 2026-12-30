@@ -7,16 +7,16 @@ import { Header } from "../ui";
 import Contact from "../Contact";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Delete your account · TurfBook" };
+export const metadata = { title: "Delete your account" };
 
 // Public page: Google Play asks for a web link where people can delete their account without the app.
 export default async function DeleteAccount({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const c = await currentCustomer();
-  if (sp.done && !c) return <div className="card"><h1>Account deleted</h1><p>Your name and mobile number were removed.</p><Link href="/book">Back to TurfBook</Link></div>;
+  if (sp.done && !c) return <div className="card"><h1>Account deleted</h1><p>Your name and mobile number were removed.</p><Link href="/book">Back to BookMyTurf</Link></div>;
   return (
     <>
-      <Header title="Delete your TurfBook account" back="/account/profile" />
+      <Header title="Delete your BookMyTurf account" back="/account/profile" />
       <ul>
         <li><b>Deleted right away:</b> your account, password, and your name and mobile number on all bookings.</li>
         <li><b>Cancelled:</b> your coming bookings. If you paid online for one, call the turf for the refund <b>before</b> you delete.</li>
