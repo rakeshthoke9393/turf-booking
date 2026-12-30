@@ -4,14 +4,14 @@ import { Header } from "../ui";
 import Contact from "../Contact";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Privacy policy · TurfBook" };
+export const metadata = { title: "Privacy policy" };
 
 export default async function Privacy() {
   const info = await getAppInfo();
   return (
     <>
       <Header title="Privacy policy" back="/account/profile" />
-      <p className="muted">Last updated: 29 December 2026. For the TurfBook website and the Turf Booking Android app{info.business && <>, run by {info.business}</>}.</p>
+      <p className="muted">Last updated: 30 December 2026. For the BookMyTurf website and the BookMyTurf Android app{info.business && <>, run by {info.business}</>}.</p>
 
       <h2>What we collect</h2>
       <ul>
@@ -41,7 +41,7 @@ export default async function Privacy() {
       <p>We keep your account until you delete it. You can <Link href="/delete-account">delete your account</Link> at any time. This removes your name and mobile number from our database and cancels your coming bookings. Turf, date, price and payment ID of old bookings stay as business records, without your name or number.</p>
 
       <h2>Children</h2>
-      <p>TurfBook is not meant for children under 13. If you are under 18, ask a parent or guardian to book for you.</p>
+      <p>BookMyTurf is not meant for children under 13. If you are under 18, ask a parent or guardian to book for you.</p>
 
       <h2 id="contact">Contact</h2>
       <Contact info={info} />

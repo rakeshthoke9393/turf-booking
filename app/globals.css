@@ -90,8 +90,9 @@ code { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .pending.show { animation: none; } }
 
 .brand { padding-top: 24px; text-align: center; }
-.brand .logo { width: 112px; height: 112px; margin: 0 auto; }
-.brand .logo img { width: 100%; height: 100%; object-fit: contain; }
+.brand .logo { height: 112px; display: grid; place-items: center; }
+.brand .logo img { width: 112px; height: 112px; object-fit: contain; }
+.brand .logo strong { font-size: 2.25rem; line-height: 1.1; letter-spacing: -.02em; color: var(--green); }
 .brand .slogan { min-height: 1.5em; margin: 8px 0 12px; }
 form.card > h2 { margin-top: 0; }
 .choose { display: grid; gap: 14px; margin: 16px 0 24px; }

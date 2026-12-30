@@ -14,7 +14,7 @@ export default async function Forgot({ searchParams }: { searchParams: Promise<R
   const back = authUrl("login", next);
   if (sp.sent) {
     const phone = (await getAppInfo()).phone || (await listTurfs({ activeOnly: true }))[0]?.owner_phone;
-    const text = "Hi, I forgot my TurfBook password. Please send me the link to make a new one.";
+    const text = "Hi, I forgot my BookMyTurf password. Please send me the link to make a new one.";
     return (
       <>
         <Header title="Forgot password" back={back} />

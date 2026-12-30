@@ -3,7 +3,7 @@ import Brand from "./Brand";
 import Pending from "./Pending";
 import { Icon } from "./ui";
 
-export const metadata = { title: "TurfBook · Book a turf in Nashik" };
+export const metadata = { title: "BookMyTurf · Book a turf in Nashik" };
 
 // First screen of the app and after every logout: choose player or owner, then log in.
 export default function Start() {

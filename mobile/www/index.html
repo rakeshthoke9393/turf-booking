@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Turf</title>
+<title>BookMyTurf</title>
 <link rel="stylesheet" href="app.css" />
 <script src="config.js"></script>
 </head>
 <body>
 <main>
-  <h1 id="title">Turf</h1>
+  <h1 id="title">BookMyTurf</h1>
   <p id="loading">Opening…</p>
   <form id="setup" hidden>
     <p>Enter your turf booking website address once. You can find it in Vercel.</p>
@@ -20,7 +20,7 @@
   </form>
 </main>
 <script>
-  const cfg = window.APP_CONFIG || { name: "Turf", url: "", path: "/" };
+  const cfg = window.APP_CONFIG || { name: "BookMyTurf", url: "", path: "/" };
   document.getElementById("title").textContent = cfg.name;
   const reset = location.hash === "#change";
   const saved = localStorage.getItem("site_url");

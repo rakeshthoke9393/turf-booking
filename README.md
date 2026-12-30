@@ -1,10 +1,10 @@
-# Turf booking
+# BookMyTurf
 
 Website and Android apps where cricket teams find free turfs and book slots, and the admin manages turfs, bookings and payments.
 
 ## Pages
 
-- `/` – first screen: Turf player or Turf owner, then login. `/book` – choose a location and a turf. Logged-out visitors get `/` first; the logo and slogan are set in `app/Brand.tsx`.
+- `/` – first screen: Turf player or Turf owner, then login. `/book` – choose a location and a turf. Logged-out visitors get `/` first; the name, logo and slogan are set in `app/Brand.tsx`.
 - `/turf/<id>` – pick a day and tap a free time. `/turf/<id>/confirm` – sign up or log in if needed, then confirm.
 - `/booking/<id>` – confirmation, with a button to send the booking to the owner on WhatsApp.
 - `/account` – the player's own bookings. `/account/profile` – name, help, log out. Booking needs an account.
@@ -46,12 +46,12 @@ If keys are missing, teams only see "Pay at the turf".
 
 ## Android apps
 
-`mobile/` builds two apps that open the website: **Turf Booking** (customers, opens `/`) and **Turf Admin** (opens `/owner`).
+`mobile/` builds two apps that open the website: **BookMyTurf** (customers, opens `/book`) and **BookMyTurf Admin** (opens `/owner`).
 The GitHub workflow "Android apps" builds both APKs and puts them on the `apps` release of this repository.
 
 - Set the repository variable `APP_URL` (Settings > Secrets and variables > Actions > Variables) to the website address, then run the workflow, so the apps open it directly. Without it, the apps ask for the address on first open.
 - The APKs are signed with `mobile/turf-apps.keystore` (password `turfapps`). It is only for installing directly. Never use it for the Play Store.
-- For the Play Store, the workflow also makes an unsigned AAB. Sign it with the private upload key: `jarsigner -keystore <key.jks> turf-booking-playstore-unsigned.aab <alias>`. The build number goes up with every run.
+- For the Play Store, the workflow also makes an unsigned AAB. Sign it with the private upload key: `jarsigner -keystore <key.jks> bookmyturf-playstore-unsigned.aab <alias>`. The build number goes up with every run.
 
 ## Tests
 
